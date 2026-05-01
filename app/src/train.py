@@ -146,7 +146,8 @@ def train_with_model(X_train: pd.DataFrame, y_train: pd.Series, X_val: pd.DataFr
 
     # 3. Create input example
     input_example = X_train.head(10)
-    input_example = mlflow.data.from_pandas(input_example)
+    # input_example = mlflow.data.from_pandas(input_example)
+    input_example = input_example.to_dict(orient="records")
     feature_names = "\n".join(X_train.columns)
 
     return best_model, parameters, metrics, signature, input_example, feature_names, eval_result

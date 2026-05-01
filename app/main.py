@@ -41,7 +41,7 @@ X_test_transformed = preprocessor.transform(X_test)
 
 print("✅ Data preprocessing test passed and preprocessor is saved.")
 
-best_model, parameters, metrics, signature, input_example, feature_names, eval_result = train.train_with_model(X_train_transformed, y_train, X_val_transformed, y_val, X_test_transformed, y_test, model_type=model_type) 
+best_model, parameters, metrics, signature, _, feature_names, eval_result = train.train_with_model(X_train_transformed, y_train, X_val_transformed, y_val, X_test_transformed, y_test, model_type=model_type) 
 print("✅ Model training test passed.")
 
 chart_saved_path = train.generate_evaluation_chart(eval_result)
@@ -52,7 +52,12 @@ if model_type == "xgb":
 elif model_type == "rf":
     model_type_complete_name = "Random Forest"
 
-logging_register.log_register_model(best_model, preprocessor, setting.model_name, model_type_complete_name, metrics, parameters, chart_saved_path, signature, input_example, register=True)
+# here we use the original input example instead of the transformed one, as the inference will be done with the original input data and the preprocessor will be applied in the inference pipeline. So we want to make sure the input example is consistent with the inference input data.
+original_input_example = X_train.head(10)
+    # input_example = mlflow.data.from_pandas(input_example)
+original_input_example = original_input_example.to_dict(orient="records")
+original_input_example_gt_output = y_train.head(10).tolist()
+logging_register.log_register_model(best_model, preprocessor, setting.model_name, model_type_complete_name, metrics, parameters, chart_saved_path, signature, original_input_example, original_input_example_gt_output, register=True)
 print("✅ Model logging and registration test passed.")
 
 
